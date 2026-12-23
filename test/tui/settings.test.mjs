@@ -90,13 +90,10 @@ test('the settings dialog loads cold and writes a server setting changed with ri
       .find((command) => command.bind === 'right')
       .run();
   try {
-    // Mounted cold: the view module loads only now.
-    await import('../../dist/settings/dialog-view.js');
-    await rendered.waitForFrame((frame) => frame.includes('Super Sessions settings'));
-    // The dialog focuses its search field from a 1 ms timer, like the host's dialogs, and on
-    // Windows that timer can fire after this point. waitForFrame gives up once nothing is
-    // scheduled, so the keys would reach nothing.
+    // Mounted cold: the view module loads only now. The dialog focuses its search field 1 ms after
+    // it mounts.
     await focusOn(rendered.renderer, InputRenderable);
+    await rendered.waitForFrame((frame) => frame.includes('Super Sessions settings'));
 
     await rendered.mockInput.typeText('merged');
     await rendered.waitForFrame(

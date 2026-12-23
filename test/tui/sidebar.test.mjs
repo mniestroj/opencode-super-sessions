@@ -1,11 +1,12 @@
 import { afterEach, mock, test } from 'bun:test';
 import assert from 'node:assert/strict';
 import * as childProcess from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { migrateV1, resolveThemeDocument } from '@opencode/theme/tui';
-import { MouseButton } from '@opentui/core';
+import { CliRenderEvents, MouseButton } from '@opentui/core';
 import { setRendererCapabilities } from '@opentui/core/testing';
 import { testRender } from '@opentui/solid';
 import { jsx } from '@opentui/solid/jsx-runtime';
@@ -144,8 +145,9 @@ async function mountSidebar({ remote = false, hyperlinks = false, clipboard = tr
     return clipboard;
   };
   opened.length = 0;
-  // Mount cold first, then wait for the lazy module; renderer idle does not mean it loaded.
-  await import('../../dist/sidebar-view.js');
+  // The first mount is cold: the view module loads only now.
+  while (!rendered.captureCharFrame().includes('#4930'))
+    await once(renderer, CliRenderEvents.FRAME);
   const frame = await rendered.waitForFrame(
     (frame) =>
       frame.includes('#4930 Migrate build to Rspack') &&
